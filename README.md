@@ -8,8 +8,8 @@
 
 ## What Is "Vibescoping"?
 An explicitly transparent **AI-assisted citizen-science** benchmark conducted on Gaia DR4 release day (2026 December 2):
-- **Human role (Seth Wallace):** Research direction, data-source pivots (streaming directly from ESA's public VOParquet CDN), verification of outputs, full responsibility for scientific accuracy, and forcing four competing frontier models to audit and tear down the manuscript across 8 iterations.
-- **AI role:** Google Antigravity (Gemini) authored and executed the Python code, matplotlib figures, and LaTeX; ChatGPT, Claude, and Grok provided text-only adversarial critiques without running code or accessing raw DR4 files.
+- **Human role (Seth Wallace):** Research direction, data-source pivots (streaming directly from ESA's public VOParquet CDN), verification of outputs, full responsibility for scientific accuracy, and directing structured multi-model consistency checks across 8 revision rounds.
+- **AI role:** Google Antigravity (Gemini) authored and executed the Python code, matplotlib figures, and LaTeX (and performed a final self-check pass); three external frontier models (**ChatGPT**, **Claude**, and **Grok**) provided text-only adversarial critiques without running code or accessing raw DR4 files. Automated LLM critiques are a debugging aid, not a substitute for human peer review.
 - **Reproducibility as the standard:** Every number in the manuscript reproduces directly from ESA's public Gaia DR4 archive using the scripts, random seeds, JSON audit outputs, and ROC table in this repository.
 
 ---
@@ -62,9 +62,13 @@ Parent isolated stars (`>5"` clear) by region: `0010 = 13,962`, `6001 = 22,856`,
   - Non-clean class restriction (`pi_nc = 5.69%`, `FPR_nc = 6.13%`): `35.83%` (`35.8%`, exact algebraic identity).
   - Frozen holdout `3010`: `28.0%` (95% CI `[11.9%, 55.2%]`).
 - **Empirical `Delta_chi2_proj / Delta_chi2_unproj` distributions:**
-  - Real pairs (`N = 71` `S_norm` recoveries): median `1.002`, IQR `[1.000, 1.018]`
-  - Injections Regime A (`N = 156` `<= 5 deg` recoveries): median `1.005`, IQR `[1.002, 1.014]`
-  - Injections Regime B (`N = 157` `<= 5 deg` recoveries): median `1.135` (`1.14`), IQR `[1.063, 1.393]`
+  - `S_norm` LORO-triggered `<= 5 deg` recoveries (matching the paper's `71/120`, `141/200`, `138/200` recovery counts):
+    - Real pairs (`N = 71`): median `1.002`, IQR `[1.000, 1.018]`
+    - Injections Regime A (`N = 141`): median `1.005`, IQR `[1.002, 1.014]`
+    - Injections Regime B (`N = 138`): median `1.149` (`1.15`), IQR `[1.067, 1.428]`
+  - Unthresholded `argmax <= 5 deg` injections (no `S_norm` threshold cut):
+    - Injections Regime A (`N = 156`): median `1.005`, IQR `[1.002, 1.014]`
+    - Injections Regime B (`N = 156/157` finite; 1 case has `dchi2_unproj = 0`): median `1.141` (`1.14`), IQR `[1.064, 1.394]`
 - **Full ROC Operating-Point Table:** Archived in [`roc_operating_points.csv`](roc_operating_points.csv) (35 operating points for `S_norm` and `S_raw`, plus LORO OOS and frozen `3010` holdout rows with exact counts and denominators).
 
 ---
@@ -84,22 +88,23 @@ python verify_paper1_zip.py            # word-count verification + AASTeX v7.0.1
 ---
 
 ## Full SHA-256 Checksums
+Verify all archived scripts, JSON outputs, and manuscript assets with `sha256sum -c SHA256SUMS.txt`:
 ```text
-69da77a2195bf1a299c4e066013c5e1f9b4a6df70abdad2a7dbe4d8822395c25  reproduce_paper1_v4.py
-39705522843d980347598adf27203961fbcc7b6d81c5f6aa7063bbfa73db768a  validate_5th_region_holdout.py
-fb43bcd7d863b738e0ec6b24b1819d3872b0ece9b7bb9716868851f84ebe85ef  audit_v6_final.py
-a5012622a78efcca8b72fe264b5eb62fc7c162e4a27a0e265679d782741e44cc  audit_v7_extras.py
-131ee79d1fe0801db9b28e0f8c380404e0c41525bf0ab42abdaafeb9db408647  audit_v8_final.py
-7aac2f004ba9e39eb8ccf1e9fe993a2d9ae422f849f0899383d0fadb8b5da4d9  build_paper1_v6_figure.py
-323ae49b4fb91589c344320d5e23c87ca91896c8770ab3b9dae4b32ddc067796  verify_paper1_zip.py
-03385d7f7ef5ac5231320999854a7061448301f16c6435e55f2b311356ce288d  paper1_v4_audit_results.json
-84ac57ed81e8e12b6f9ea97a3371cebe89b11332b10af66660c870445c6bbd4c  paper1_v6_holdout5_results.json
-29b5f23ca257c76a6f40d998544b3978a0cdfbb5b596d317b23d0a4cd86f3ff7  roc_operating_points.csv
-f07ddbab48ee6e28306f03972b5892e6ff7583e53fc75d39dfa6f9862d3531da  AUDIT_LOG.md
-4416732aa19fc1b232f991ef4fa4449ad60b67571408b961fdb48fd270b97494  paper/main.tex
+132ac21e1026247ab2b3b8cec1fc183a533276a322790ea1a6f116a5ed700329  reproduce_paper1_v4.py
+4aec73d39ad9a966b4bd0ccf29d0c8162bea0e1823354974905b98249719534e  validate_5th_region_holdout.py
+df6887c5d4257951ecbed36efb9e11b05c908e48424a39e095e06b70c46a187a  audit_v6_final.py
+7bb69e530661edf74cde206dbe855e69feec4ba90c62ae86dbd92fb3ac37a237  audit_v7_extras.py
+af1f6b6ccb41a3e3f9b3c1a9e1e53fc129413a43e6a07c070b96cc7403e282b9  audit_v8_final.py
+935790f97b088b562766a4e22ffb448d554f9c10ae249f1269d747d872c90728  build_paper1_v6_figure.py
+43d22ae3b0a5772d7da5d89a77c88f8d7c111285995897576b47cee405b1a3c6  verify_paper1_zip.py
+1c09c3ca18c3a25fc5812763588fe9781546ea27743711bf71ccd10c5a30e519  paper1_v4_audit_results.json
+8fecb9ac0bd8d287a1313df51cff85684f3802f2df2a6d9bcd52c933494ab02e  paper1_v6_holdout5_results.json
+8c00ae5cff4cc56b3f30781679ad9932f51f77462cda59741707c045c6b6c793  roc_operating_points.csv
+26ed40ed8a60a2eb32b6b0821ed905520f24677ce45a4e0820060c5d34cbd167  AUDIT_LOG.md
+f7460b3ac100a7257fee6dda65e5686f67c75af3d25ba546bf9cbf63e9890cd3  paper/main.tex
 fdc22dd52aec5750ff79eab6bb6ac0f302ec0a03faa8354efc113cce884367e1  paper/fig1_paper1_rnaas.pdf
 8cc9f4c7b7d41a06e445927deb384b4131b18d2358e74a9f2377858d6be9773f  paper/fig1_paper1_rnaas.png
-1c6a40f4e478a400e21b7d454e0276f2917f3d1fc1ad70f986b871cc234e553f  paper/rnaas_paper1_submission.zip
-00d6bb959cfb3937e8df76a51b2f5b1d3586ccf14ffa6dd15a3cf25ecaf9ee60  paper/aastex701.cls
-66b7982dca35f151c5836ba97dde7635d66e0c41126cffae5e808a226c8e1dbb  paper/orcid-ID.png
+2087c0d3ccd7b04d3344d303934e029d3a63243b6d3cd30a998b2fe47166885e  paper/rnaas_paper1_submission.zip
+30ec4bf79f7c36467d70b381c5b09665a35a8e545da43544f6962085ac9feeaf  paper/aastex701.cls
+66b7982dca35f151c5836ba97dde7635d66e0c41126cffae5e808a226c8e1dbb  paper/Orcid-ID.png
 ```

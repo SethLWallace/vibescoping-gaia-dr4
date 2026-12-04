@@ -23,9 +23,10 @@ print(f"Total words    (TeX-parsed): {count_tex_words(m_doc.group(1))} / 1500 (r
 
 zp = SUB / "rnaas_paper1_submission.zip"
 with zipfile.ZipFile(zp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-    zf.write(SUB / "main.tex", arcname="main.tex")
-    zf.write(SUB / "aastex701.cls", arcname="aastex701.cls")
-    zf.write(SUB / "orcid-ID.png", arcname="orcid-ID.png")
-    zf.write(SUB / "fig1_paper1_rnaas.pdf", arcname="fig1_paper1_rnaas.pdf")
+    for fname in ("main.tex", "aastex701.cls", "Orcid-ID.png", "fig1_paper1_rnaas.pdf"):
+        zi = zipfile.ZipInfo(filename=fname, date_time=(2026, 12, 4, 0, 0, 0))
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zi.external_attr = 0o644 << 16
+        zf.writestr(zi, (SUB / fname).read_bytes())
 with zipfile.ZipFile(zp, "r") as zf:
     print("ZIP contents:", [(i.filename, i.file_size) for i in zf.infolist()])

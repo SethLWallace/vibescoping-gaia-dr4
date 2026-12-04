@@ -1,0 +1,12 @@
+# Enforce LF line endings on text files so SHA256SUMS.txt matches across Linux, macOS, and Windows
+* text=auto eol=lf
+*.py text eol=lf
+*.tex text eol=lf
+*.cls text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.pdf binary
+*.png binary
+*.zip binary

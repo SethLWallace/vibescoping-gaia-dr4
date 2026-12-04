@@ -98,19 +98,28 @@ print(f"  Non-clean class check (Claude Sec 4): f_nonclean={f_nonclean:.3f}, pi_
 # 3. Empirical projector ratio distributions (median + IQR) for ChatGPT Sec 3!
 print("\n=== 3. EMPIRICAL PROJECTOR RATIO DISTRIBUTIONS (MEDIAN & IQR) ===")
 print("p cols:", [k for k in p.columns if "chi2" in k or "proj" in k or "agis" in k])
+c_host = c[["source_id", "n_tr", "red_chi2_agis"]].rename(columns={"source_id": "sid"})
+taus_sn = {hold: float(np.quantile(c.loc[c["region"] != hold, "S_norm"].values, 0.99)) for hold in REGIONS}
+for dfi in (ia, ib):
+    m = dfi.merge(c_host, on="sid", how="left")
+    dfi["S"] = np.where(dfi["dual_ok"], np.maximum(dfi["dchi2_loto"], 0.0), 0.0)
+    dfi["S_norm"] = dfi["S"] / (m["n_tr"].values * np.maximum(m["red_chi2_agis"].values, 1.0))
+    dfi["ok5"] = dfi["dpa_deg"].abs() <= 5.0
+    dfi["loro_sn_ok5"] = np.array([dfi.loc[i, "S_norm"] > taus_sn[dfi.loc[i, "region"]] for i in range(len(dfi))]) & dfi["ok5"]
+
 ok_p = p[p["loro_sn_ok5"]]
 for lbl, df_, col_p, col_u in [
-    ("Real pairs (N=71 S_norm rec)", ok_p, "dchi2_proj", "dchi2_unproj" if "dchi2_unproj" in ok_p.columns else "dchi2_raw"),
-    ("Real pairs (all N=120)", p, "dchi2_proj", "dchi2_unproj" if "dchi2_unproj" in p.columns else "dchi2_raw"),
+    ("Real pairs (N=71 S_norm LORO <=5 deg)", ok_p, "dchi2_proj", "dchi2_unproj_same_geom"),
+    ("Real pairs (all N=120)", p, "dchi2_proj", "dchi2_unproj_same_geom"),
+    ("Inj Regime A (S_norm LORO <=5 deg)", ia[ia["loro_sn_ok5"]], "dchi2_proj", "dchi2_unproj"),
+    ("Inj Regime A (unthresholded <=5 deg)", ia[ia["ok5"]], "dchi2_proj", "dchi2_unproj"),
     ("Inj Regime A (all 200)", ia, "dchi2_proj", "dchi2_unproj"),
+    ("Inj Regime B (S_norm LORO <=5 deg)", ib[ib["loro_sn_ok5"]], "dchi2_proj", "dchi2_unproj"),
+    ("Inj Regime B (unthresholded <=5 deg)", ib[ib["ok5"]], "dchi2_proj", "dchi2_unproj"),
     ("Inj Regime B (all 200)", ib, "dchi2_proj", "dchi2_unproj"),
 ]:
     if col_p in df_.columns and col_u in df_.columns:
         r = (df_[col_p] / df_[col_u]).replace([np.inf, -np.inf], np.nan).dropna()
-        q25, q50, q75 = np.percentile(r, [25, 50, 75])
-        print(f"  {lbl:42s} (N={len(r):3d}): med={q50:.4f}, IQR=[{q25:.4f}, {q75:.4f}]")
-    elif "proj_ratio" in df_.columns:
-        r = df_["proj_ratio"].dropna()
         q25, q50, q75 = np.percentile(r, [25, 50, 75])
         print(f"  {lbl:42s} (N={len(r):3d}): med={q50:.4f}, IQR=[{q25:.4f}, {q75:.4f}]")
 
@@ -158,5 +167,5 @@ rows.append({
     "tp_nin9": 15, "n_pos_nin9": 18, "tpr_nin9_pct": 83.3,
 })
 roc_df = pd.DataFrame(rows)
-roc_df.to_csv(BASE / "roc_operating_points.csv", index=False)
+roc_df.to_csv(BASE / "roc_operating_points.csv", index=False, lineterminator="\n")
 print(f"\nSaved {len(roc_df)} rows -> roc_operating_points.csv")
