@@ -81,28 +81,19 @@ m_rej = ~loro_p_tr
 h5_miss = h5_p_tr & (~h5_p_rec)
 h5_rej = ~h5_p_tr
 
-ax0.scatter(df_p.loc[m_rec, "pa_true"], df_p.loc[m_rec, "pa_refined"], s=24, marker="o", color="#1b5e91", edgecolors="white", linewidths=0.35, alpha=0.9, zorder=4, label=f"4-reg LORO $\\leq 5^\\circ$ (N={m_rec.sum()}/120)")
-ax0.scatter(df_p5.loc[h5_p_rec, "pa_true"], df_p5.loc[h5_p_rec, "pa_refined"], s=34, marker="s", color="#2ca25f", edgecolors="k", linewidths=0.45, alpha=0.95, zorder=5, label=f"Holdout 3010 $\\leq 5^\\circ$ (N={h5_p_rec.sum()}/30)")
-ax0.scatter(df_p.loc[m_miss, "pa_true"], df_p.loc[m_miss, "pa_refined"], s=42, marker="^", color="#984ea3", edgecolors="k", linewidths=0.45, zorder=6, label=f"Trig. $>5^\\circ$ (N={m_miss.sum()} dev, {h5_miss.sum()} hold)")
+ax0.scatter(df_p.loc[m_rec, "pa_true"], df_p.loc[m_rec, "pa_refined"], s=24, marker="o", color="#1b5e91", edgecolors="white", linewidths=0.35, alpha=0.9, zorder=4, label=f"LORO $\\leq 5^\\circ$ ({m_rec.sum()}/120)")
+ax0.scatter(df_p5.loc[h5_p_rec, "pa_true"], df_p5.loc[h5_p_rec, "pa_refined"], s=34, marker="s", color="#2ca25f", edgecolors="k", linewidths=0.45, alpha=0.95, zorder=5, label=f"3010 $\\leq 5^\\circ$ ({h5_p_rec.sum()}/30)")
+ax0.scatter(df_p.loc[m_miss, "pa_true"], df_p.loc[m_miss, "pa_refined"], s=42, marker="^", color="#984ea3", edgecolors="k", linewidths=0.45, zorder=6, label=f"Miss $>5^\\circ$ ({m_miss.sum()}, {h5_miss.sum()})")
 ax0.scatter(df_p5.loc[h5_miss, "pa_true"], df_p5.loc[h5_miss, "pa_refined"], s=42, marker="^", color="#fe9929", edgecolors="k", linewidths=0.45, zorder=6)
-ax0.scatter(df_p.loc[m_rej, "pa_true"], df_p.loc[m_rej, "pa_refined"], s=20, marker="x", color="0.58", linewidths=0.8, alpha=0.75, zorder=2, label=f"Non-det. (N={m_rej.sum()} dev, {h5_rej.sum()} hold)")
+ax0.scatter(df_p.loc[m_rej, "pa_true"], df_p.loc[m_rej, "pa_refined"], s=20, marker="x", color="0.58", linewidths=0.8, alpha=0.75, zorder=2, label=f"Non-det. ({m_rej.sum()}, {h5_rej.sum()})")
 ax0.scatter(df_p5.loc[h5_rej, "pa_true"], df_p5.loc[h5_rej, "pa_refined"], s=20, marker="x", color="0.58", linewidths=0.8, alpha=0.75, zorder=2)
 
-box_a = (
-    "Unfiltered all-control $S_{\\rm norm}$ (no flag cuts):\n"
-    "4-reg LORO: 10/1000 (1.00%) field FPR\n"
-    "  71/120 (59.2%), $N_{\\rm in}\\geq 9$: 67/81 (82.7%)\n"
-    "Holdout 3010 ($\\tau=4.29$): 3/250 (1.20%) FPR\n"
-    "  15/30 (50.0%), $N_{\\rm in}\\geq 9$: 15/18 (83.3%)"
-)
-ax0.text(0.975, 0.025, box_a, transform=ax0.transAxes, fontsize=6.0, va="bottom", ha="right",
-         bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="0.72", alpha=0.95), zorder=7)
 ax0.set_xlim(0, 360); ax0.set_ylim(0, 360)
 ax0.set_xticks([0, 90, 180, 270, 360]); ax0.set_yticks([0, 90, 180, 270, 360])
-ax0.set_xlabel(r"Catalog Reference $\mathrm{PA}_{12}$ (deg E of N)")
-ax0.set_ylabel(r"Gaia-Only $T(I-P_{\rm used})$ PA (deg)")
-ax0.set_title("(a) 360$^\\circ$ PA Recovery (Unfiltered Field $S_{\\rm norm}$ Cut)", fontweight="bold", pad=6)
-ax0.legend(loc="upper left", bbox_to_anchor=(0.045, 0.99), frameon=True, framealpha=0.94, fontsize=6.15, handletextpad=0.25, borderpad=0.22)
+ax0.set_xlabel(r"Reference $\mathrm{PA}_{12}$ (deg)")
+ax0.set_ylabel(r"Recovered $\mathrm{PA}_{\rm 3P}$ (deg)")
+ax0.set_title(r"(a) $360^\circ$ PA Recovery ($S_{\rm norm}$ Cut)", fontweight="bold", pad=6)
+ax0.legend(loc="upper left", bbox_to_anchor=(0.02, 0.98), frameon=True, framealpha=0.94, fontsize=6.5, handletextpad=0.3, borderpad=0.25)
 
 # ==============================================================================
 # Panel (b): Truth-Defined Crossing Coverage (N_in): 4-Reg, Holdout 3010, & Inj. A
@@ -114,9 +105,9 @@ bins = [
     ("$N_{\\rm in}\\geq 9$", lambda df: df["n_in_15"] >= 9),
 ]
 series = [
-    ("4-reg DR4 pairs (LORO, N=120)", df_p, m_rec, "#1b5e91"),
-    ("Holdout 3010 ($\\tau=4.29$, N=30)", df_p5, h5_p_rec, "#2ca25f"),
-    ("Inj. A stress test (N=200)", df_ia, loro_ia_tr & (df_ia["dpa_deg"].abs() <= 5.0), "#fe9929"),
+    ("Dev LORO (N=120)", df_p, m_rec, "#1b5e91"),
+    ("Holdout 3010 (N=30)", df_p5, h5_p_rec, "#2ca25f"),
+    ("Inj. A (N=200)", df_ia, loro_ia_tr & (df_ia["dpa_deg"].abs() <= 5.0), "#fe9929"),
 ]
 xb = np.arange(len(bins))
 w = 0.27
@@ -140,11 +131,11 @@ for si, (slbl, dfs, ok_mask, col) in enumerate(series):
         ax1.text(x0, v + hi + extra_y, tx, ha="center", va="bottom", fontsize=6.1, fontweight="bold", color="0.15")
 
 ax1.set_xticks(xb); ax1.set_xticklabels([b[0] for b in bins], fontsize=8.5)
-ax1.set_xlabel(r"Catalog-Reference Crossings Within $\pm 15^\circ$ of $\mathrm{PA}_{12}\pm 90^\circ$")
-ax1.set_ylabel(r"Catalog-Ref. Recovery $\leq 5^\circ$ (%, 95% CI)")
+ax1.set_xlabel(r"Crossings $N_{\rm in}$ ($\pm 15^\circ$ of $\mathrm{PA}_{12}\pm 90^\circ$)")
+ax1.set_ylabel(r"Recovery $\leq 5^\circ$ (%, 95% CI)")
 ax1.set_ylim(0, 128)
-ax1.set_title("(b) Conditional Completeness vs. Crossing Coverage", fontweight="bold", pad=6)
-ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=6.3)
+ax1.set_title(r"(b) Completeness vs. $N_{\rm in}$", fontweight="bold", pad=6)
+ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=6.5)
 
 # ==============================================================================
 # Panel (c): A Posteriori Amplitude Check + |dPA| Diagnostic + LSF Sensitivity
@@ -156,28 +147,21 @@ y_al = ok["alpha_3p"].values
 sc = ax2.scatter(x_qf, y_al, c=ok["sep_as"].values, cmap="viridis_r", vmin=0.55, vmax=1.15,
                  s=30, edgecolors="k", linewidths=0.35, alpha=0.9, zorder=4)
 xg = np.linspace(0, 0.56, 100)
-ax2.plot(xg, xg, color="0.3", lw=1.1, ls="--", label="1:1 ($\\alpha = q f_{\\rm AC}$)")
-ax2.plot(xg, float(np.median(y_al / x_qf)) * xg, color="#c0192b", lw=1.1, ls=":", label=f"Median $\\alpha/(q f_{{\\rm AC}})$ ({np.median(y_al/x_qf):.2f}$\\times$)")
+ax2.plot(xg, xg, color="0.3", lw=1.1, ls="--", label="1:1")
+ax2.plot(xg, float(np.median(y_al / x_qf)) * xg, color="#c0192b", lw=1.1, ls=":", label=f"Median ({np.median(y_al/x_qf):.2f}$\\times$)")
 cb = fig.colorbar(sc, ax=ax2, pad=0.02, aspect=24)
-cb.set_label(r"Catalog Separation $\rho$ (arcsec)", fontsize=8.0)
+cb.set_label(r"Separation $\rho$ (arcsec)", fontsize=8.0)
 cb.ax.tick_params(labelsize=7.5)
 
 r_q = float(np.corrcoef(ok["q_true"], y_al)[0, 1])
 r_qf = float(np.corrcoef(x_qf, y_al)[0, 1])
-box_c = (
-    f"A posteriori checks (N={len(ok)} rec.):\n"
-    f"Pearson $r(\\alpha,q)={r_q:.3f} \\rightarrow r(\\alpha,q f_{{\\rm AC}})={r_qf:.3f}$\n"
-    "$|\\Delta\\mathrm{PA}|$ median split:\n"
-    "  $\\Delta G<2.5$ (N=33): 0.57$^\\circ$; $\\geq 2.5$ (N=38): 0.28$^\\circ$\n"
-    "$\\rho_{\\rm 3P}/\\rho_{\\rm ref}$: 0.79/0.95/1.02 ($\\sigma$=45/55/60)"
-)
-ax2.text(0.975, 0.03, box_c, transform=ax2.transAxes, fontsize=6.05, va="bottom", ha="right",
+ax2.text(0.97, 0.04, f"$r={r_qf:.3f}$ ($N={len(ok)}$)", transform=ax2.transAxes, fontsize=7.5, va="bottom", ha="right",
          bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="0.72", alpha=0.95))
 ax2.set_xlim(-0.02, 0.56); ax2.set_ylim(-0.02, 0.72)
-ax2.set_xlabel(r"Effective Flux Ratio $q_{\rm ref}\cdot f_{\rm AC}(\rho)$ (a priori $\sigma_{\rm AC}=180$ mas)")
-ax2.set_ylabel(r"Fitted Sawtooth Amplitude $\alpha_{\rm 3P}$")
-ax2.set_title("(c) A Posteriori Amplitude Check & Error Diagnostics", fontweight="bold", pad=6)
-ax2.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=6.3)
+ax2.set_xlabel(r"Effective Flux Ratio $q_{\rm ref}\,f_{\rm AC}(\rho)$")
+ax2.set_ylabel(r"Amplitude $\alpha_{\rm 3P}$")
+ax2.set_title("(c) Amplitude Scaling", fontweight="bold", pad=6)
+ax2.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=6.5)
 
 # ==============================================================================
 # Panel (d): Matched All-1,000-Control ROC Curve (S_norm vs Raw S) + AGIS Inset
@@ -204,9 +188,9 @@ x_sn9, y_sn9 = roc_xy("S_norm", p9_mask, t_sn)
 x_snA, y_snA = roc_xy("S_norm", pd.Series([True] * len(df_p)), t_sn)
 x_raw9, y_raw9 = roc_xy("S", p9_mask, t_raw)
 
-ax3.plot(x_sn9, y_sn9, color="#1b5e91", lw=2.0, label="$S_{\\rm norm}$: $N_{\\rm in}\\geq 9$ vs. all 1,000 ctrls")
-ax3.plot(x_snA, y_snA, color="#1b5e91", lw=1.4, ls="--", alpha=0.85, label="$S_{\\rm norm}$: all 120 pairs vs. all 1,000")
-ax3.plot(x_raw9, y_raw9, color="#de2d26", lw=1.5, ls=":", label="Raw $S$: $N_{\\rm in}\\geq 9$ vs. all 1,000")
+ax3.plot(x_sn9, y_sn9, color="#1b5e91", lw=2.0, label="$S_{\\rm norm}$ ($N_{\\rm in}\\geq 9$)")
+ax3.plot(x_snA, y_snA, color="#1b5e91", lw=1.4, ls="--", alpha=0.85, label="$S_{\\rm norm}$ (all 120)")
+ax3.plot(x_raw9, y_raw9, color="#de2d26", lw=1.5, ls=":", label="Raw $S$ ($N_{\\rm in}\\geq 9$)")
 
 # Mark LORO (all 1,000) and Prospective 3010 Holdout (all 250) right on the matched ROC!
 fpr_loro = 100.0 * loro_c_fp.mean()  # 1.00%
@@ -215,20 +199,20 @@ tpr_loroA = 100.0 * m_rec.mean()  # 59.2%
 fpr_h5 = 100.0 * h5_c_fp.mean()  # 1.20%
 tpr_h5_9 = 100.0 * (h5_p_rec & (df_p5["n_in_15"].values >= 9)).sum() / (df_p5["n_in_15"].values >= 9).sum()  # 83.3%
 
-ax3.scatter([fpr_loro], [tpr_loro9], s=85, marker="*", color="#ffdd00", edgecolors="k", lw=0.7, zorder=8, label=f"4-reg LORO OOS: {fpr_loro:.2f}% FPR")
-ax3.scatter([fpr_h5], [tpr_h5_9], s=55, marker="D", color="#2ca25f", edgecolors="k", lw=0.7, zorder=8, label=f"Holdout 3010: {fpr_h5:.2f}% FPR")
+ax3.scatter([fpr_loro], [tpr_loro9], s=85, marker="*", color="#ffdd00", edgecolors="k", lw=0.7, zorder=8, label=f"LORO ({fpr_loro:.2f}%)")
+ax3.scatter([fpr_h5], [tpr_h5_9], s=55, marker="D", color="#2ca25f", edgecolors="k", lw=0.7, zorder=8, label=f"3010 ({fpr_h5:.2f}%)")
 ax3.scatter([fpr_loro], [tpr_loroA], s=55, marker="*", color="#ffdd00", edgecolors="k", lw=0.7, zorder=8)
 ax3.axvline(1.0, color="0.6", lw=0.8, ls="--", zorder=1)
-ax3.text(1.05, 5.5, "1% FPR", fontsize=6.4, color="0.4", rotation=90, va="bottom")
+ax3.text(1.05, 5.5, "1%", fontsize=6.4, color="0.4", rotation=90, va="bottom")
 
 ax3.set_xscale("log")
 ax3.set_xlim(0.08, 35.0); ax3.set_ylim(0, 102)
 ax3.set_xticks([0.1, 0.5, 1.0, 5.0, 10.0, 25.0])
 ax3.set_xticklabels(["0.1%", "0.5%", "1%", "5%", "10%", "25%"])
-ax3.set_xlabel("Unfiltered Field-Star Control FPR (%)")
-ax3.set_ylabel(r"Catalog-Ref. Pair Recovery $\leq 5^\circ$ (%)")
-ax3.set_title("(d) Field-Star Control ROC ($S_{\\rm norm}$ vs. $S$) & AGIS", fontweight="bold", pad=6)
-ax3.legend(loc="lower left", bbox_to_anchor=(0.01, 0.02), frameon=True, framealpha=0.94, fontsize=5.85, handlelength=1.7)
+ax3.set_xlabel("Field-Control FPR (%)")
+ax3.set_ylabel(r"Recovery $\leq 5^\circ$ (%)")
+ax3.set_title("(d) Field-Control ROC & AGIS Retention", fontweight="bold", pad=6)
+ax3.legend(loc="lower left", bbox_to_anchor=(0.01, 0.02), frameon=True, framealpha=0.94, fontsize=6.2, handlelength=1.7)
 
 # AGIS AF1-AF9 retention inset in lower-right white space
 ins = ax3.inset_axes([0.59, 0.11, 0.385, 0.37])
@@ -238,12 +222,12 @@ sout = df_p["agis_out175_pct"].dropna()
 ins_vals = [float(s175.mean()), float(s250.mean()), float(sout.median())]
 ins_cols = ["#756bb1", "#9e9ac8", "#cbc9e2"]
 ins.bar([0, 1, 2], ins_vals, width=0.62, color=ins_cols, edgecolor="k", lw=0.55)
-ins.text(0, ins_vals[0] + 3.5, f"{ins_vals[0]:.1f}%\n(0% med)", ha="center", va="bottom", fontsize=4.9, fontweight="bold")
-ins.text(1, ins_vals[1] + 3.5, f"{ins_vals[1]:.1f}%\n(32.5% med)", ha="center", va="bottom", fontsize=4.9, fontweight="bold")
+ins.text(0, ins_vals[0] + 3.5, f"{ins_vals[0]:.1f}%", ha="center", va="bottom", fontsize=5.5, fontweight="bold")
+ins.text(1, ins_vals[1] + 3.5, f"{ins_vals[1]:.1f}%", ha="center", va="bottom", fontsize=5.5, fontweight="bold")
 ins.text(2, ins_vals[2] - 24, f"{ins_vals[2]:.0f}%", ha="center", va="bottom", fontsize=5.6, fontweight="bold", color="#2d004b")
 ins.set_xticks([0, 1, 2]); ins.set_xticklabels(["$\\leq 175$", "$\\leq 250$", "Out"], fontsize=5.7)
 ins.set_ylim(0, 112); ins.set_yticks([0, 50, 100]); ins.tick_params(axis="y", labelsize=5.5)
-ins.set_title("AGIS AF1\u2013AF9 Kept (%)", fontsize=6.1, fontweight="bold", pad=2)
+ins.set_title("AGIS Kept (%)", fontsize=6.3, fontweight="bold", pad=2)
 ins.patch.set_alpha(0.95)
 
 fig.savefig(SUB / "fig1_paper1_rnaas.pdf", dpi=300)
